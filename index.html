@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Aerodinámica y Mecánica del Vuelo – Set 2</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f4f4f4;padding:20px}
+.container{max-width:1100px;margin:auto;background:#fff;padding:20px;border-radius:8px}
+h1{text-align:center}
+.question{margin-bottom:16px}
+.options button{display:block;width:100%;margin:4px 0;padding:10px;border:1px solid #ccc;border-radius:5px;cursor:pointer;background:#eee;text-align:left}
+.options button.correct{background:#c8f7c5;border-color:#2ecc71}
+.options button.wrong{background:#f7c5c5;border-color:#e74c3c}
+.explanation{font-size:.9em;margin-top:5px}
+#score{font-weight:bold;margin:15px 0}
+#final{display:none;text-align:center}
+#finish{background:#333;color:#fff;padding:10px 20px;border:none;border-radius:5px;cursor:pointer}
+</style>
+</head>
+
+<body>
+<div class="container">
+<h1>Aerodinámica y Mecánica del Vuelo – Set 2 (50 preguntas)</h1>
+<div id="score">Aciertos: 0 | Errores: 0</div>
+<div id="quiz"></div>
+<button id="finish" onclick="finishTest()">Finalizar test</button>
+<div id="final"></div>
+</div>
+
+<script>
+const questions = [
+{q:"1. La fuerza aerodinámica resultante se descompone en:",a:["Empuje y peso","Sustentación y resistencia","Empuje y resistencia","Peso y sustentación"],c:1,e:"Componentes principales."},
+{q:"2. El coeficiente de sustentación CL depende de:",a:["La densidad","La velocidad","El ángulo de ataque","El peso"],c:2,e:"Función del perfil y AoA."},
+{q:"3. Un aumento del ángulo de ataque produce inicialmente:",a:["Menor sustentación","Mayor sustentación","Pérdida","Menor resistencia"],c:1,e:"Hasta el ángulo crítico."},
+{q:"4. El ángulo crítico es aquel en el que:",a:["La resistencia es mínima","La sustentación es máxima","Empieza el Mach crítico","El empuje se iguala al peso"],c:1,e:"Antes de la pérdida."},
+{q:"5. La pérdida aerodinámica ocurre por:",a:["Baja velocidad","Exceso de peso","Separación del flujo","Falta de empuje"],c:2,e:"Flujo turbulento."},
+
+{q:"6. El flujo laminar se caracteriza por:",a:["Alta energía","Trayectorias ordenadas","Alta resistencia","Separación temprana"],c:1,e:"Capas paralelas."},
+{q:"7. El flujo turbulento:",a:["Reduce resistencia","Es más estable frente a separación","Desaparece a alta velocidad","No existe en aviación"],c:1,e:"Mayor energía."},
+{q:"8. La capa límite se desarrolla:",a:["En el fuselaje","En toda la aeronave","En la superficie del ala","Solo en la cola"],c:2,e:"Zona crítica."},
+{q:"9. El desprendimiento de la capa límite provoca:",a:["Más sustentación","Menor resistencia","Pérdida","Efecto suelo"],c:2,e:"Stall."},
+{q:"10. Los generadores de vórtices sirven para:",a:["Reducir peso","Aumentar empuje","Energizar la capa límite","Reducir velocidad"],c:2,e:"Retrasar pérdida."},
+
+{q:"11. La resistencia total es suma de:",a:["Inducida y empuje","Parásita y peso","Inducida y parásita","Empuje y parásita"],c:2,e:"Dos componentes."},
+{q:"12. La resistencia inducida es mayor:",a:["A alta velocidad","A baja velocidad","En crucero","En descenso"],c:1,e:"Inversa a V²."},
+{q:"13. La resistencia parásita depende principalmente de:",a:["Peso","Velocidad","Ángulo de ataque","Empuje"],c:1,e:"Creciente con V."},
+{q:"14. La velocidad de mínima resistencia corresponde a:",a:["Máxima autonomía","Máxima velocidad","Mejor planeo","Máximo empuje"],c:2,e:"Planeo óptimo."},
+{q:"15. El punto de mínima potencia requerida es:",a:["Mayor que Vmd","Menor que Vmd","Igual a Vmd","Independiente"],c:1,e:"Importante en hélices."},
+
+{q:"16. El centro de presiones se desplaza hacia:",a:["Atrás al aumentar AoA","Adelante al aumentar AoA","Permanece fijo","Depende del peso"],c:1,e:"Perfil subsonico."},
+{q:"17. El centro aerodinámico se sitúa aproximadamente en:",a:["10% de la cuerda","25% de la cuerda","50% de la cuerda","75% de la cuerda"],c:1,e:"Cuarto de cuerda."},
+{q:"18. La estabilidad longitudinal depende de:",a:["El diedro","El centro de gravedad","La envergadura","El empuje"],c:1,e:"CG clave."},
+{q:"19. Un CG adelantado produce:",a:["Menor estabilidad","Mayor estabilidad","Pérdida temprana","Menor control"],c:1,e:"Más estable."},
+{q:"20. Un CG atrasado provoca:",a:["Mayor estabilidad","Menor estabilidad","Menor rendimiento","Menor sustentación"],c:1,e:"Riesgo de control."},
+
+{q:"21. El momento de cabeceo se compensa mediante:",a:["Flaps","Timón de profundidad","Alerones","Spoilers"],c:1,e:"Elevator."},
+{q:"22. El estabilizador horizontal genera normalmente:",a:["Sustentación positiva","Sustentación nula","Sustentación negativa","Empuje"],c:2,e:"Compensa momento."},
+{q:"23. La estabilidad direccional depende principalmente de:",a:["Ala","Estabilizador vertical","Flaps","Tren"],c:1,e:"Deriva."},
+{q:"24. La estabilidad lateral se mejora con:",a:["Flecha","Diedro","Empuje","Peso"],c:1,e:"Diedro positivo."},
+{q:"25. El efecto adverso del alabeo es:",a:["Pérdida","Guiñada opuesta","Cabeceo","Estela"],c:1,e:"Adverse yaw."},
+
+{q:"26. En un viraje coordinado:",a:["No hay guiñada","La bola está centrada","La sustentación disminuye","El peso cambia"],c:1,e:"Viraje limpio."},
+{q:"27. El factor de carga en un viraje aumenta con:",a:["Menor ángulo","Mayor ángulo de alabeo","Menor velocidad","Menor peso"],c:1,e:"Relación directa."},
+{q:"28. El aumento del factor de carga provoca:",a:["Menor velocidad de pérdida","Igual velocidad de pérdida","Mayor velocidad de pérdida","No afecta"],c:2,e:"Clave examen."},
+{q:"29. La pérdida acelerada ocurre:",a:["A baja velocidad","Con alto factor de carga","Solo en recto","Por viento"],c:1,e:"Virajes bruscos."},
+{q:"30. La velocidad de maniobra VA es:",a:["Constante","Proporcional al peso","Independiente del peso","Mayor a mayor altitud"],c:1,e:"Depende del peso."},
+
+{q:"31. El régimen subsónico se caracteriza por:",a:["Flujo supersónico","Ausencia de ondas de choque","Alta compresibilidad","Mach >1"],c:1,e:"Antes de Mcrit."},
+{q:"32. En régimen transónico aparecen:",a:["Solo flujo laminar","Ondas de choque locales","Pérdida total","Empuje negativo"],c:1,e:"Zona crítica."},
+{q:"33. El buffeting es:",a:["Vibración por choque","Pérdida completa","Efecto suelo","Guiñada"],c:0,e:"Aviso transónico."},
+{q:"34. La flecha alar retrasa:",a:["La pérdida","El Mach crítico","La resistencia","La sustentación"],c:1,e:"Reactores."},
+{q:"35. Un ala delgada es favorable a:",a:["Baja velocidad","Alta velocidad","Despegue","Aproximación"],c:1,e:"Régimen rápido."},
+
+{q:"36. La relación peso/empuje influye en:",a:["Estabilidad","Prestaciones","Aerodinámica pura","Capa límite"],c:1,e:"Performance."},
+{q:"37. El ascenso máximo se logra cuando:",a:["Empuje = resistencia","Empuje > resistencia","Sustentación = peso","Peso > empuje"],c:1,e:"Exceso de empuje."},
+{q:"38. El techo de servicio es:",a:["Altura máxima","Altura con razón mínima de ascenso","Altura ISA","Altura con Vx"],c:1,e:"100 ft/min."},
+{q:"39. En descenso estabilizado:",a:["Empuje > resistencia","Empuje = resistencia","Empuje < resistencia","Empuje = peso"],c:2,e:"Equilibrio vertical."},
+{q:"40. El planeo se produce cuando:",a:["Empuje = 0","Sustentación = 0","Peso = resistencia","Velocidad = 0"],c:0,e:"Motor al ralentí o parado."},
+
+{q:"41. Los flaps aumentan:",a:["Velocidad de pérdida","CLmax","Resistencia inducida","Empuje"],c:1,e:"Hipersustentación."},
+{q:"42. El uso excesivo de flaps provoca:",a:["Menor resistencia","Mayor alcance","Mayor resistencia","Menor control"],c:2,e:"Compromiso."},
+{q:"43. Los slats permiten:",a:["Reducir CLmax","Aumentar AoA crítico","Eliminar pérdida","Reducir empuje"],c:1,e:"Mejor baja V."},
+{q:"44. Los spoilers en vuelo actúan como:",a:["Flaps","Alerones","Frenos aerodinámicos","Timón"],c:2,e:"Aumentan drag."},
+{q:"45. El speed brake se usa para:",a:["Aumentar sustentación","Reducir velocidad","Aumentar empuje","Mejorar estabilidad"],c:1,e:"Control energía."},
+
+{q:"46. El viento de cara en despegue:",a:["Aumenta carrera","Reduce carrera","No influye","Reduce sustentación"],c:1,e:"Beneficioso."},
+{q:"47. El viento de cola:",a:["Mejora despegue","Reduce distancia","Aumenta carrera","No afecta"],c:2,e:"Efecto negativo."},
+{q:"48. El gradiente de viento puede causar:",a:["Pérdida súbita","Mayor empuje","Mejor control","Efecto suelo"],c:0,e:"Wind shear."},
+{q:"49. La recuperación de una pérdida requiere:",a:["Aumentar AoA","Reducir AoA","Aumentar flaps","Reducir empuje"],c:1,e:"Regla básica."},
+{q:"50. El objetivo de la mecánica del vuelo es:",a:["Velocidad máxima","Comprender fuerzas y movimiento","Reducir consumo","Aumentar carga"],c:1,e:"Pregunta final ENAIRE."}
+];
+
+let score=0, errors=0;
+const quiz=document.getElementById("quiz");
+
+questions.forEach(q=>{
+const div=document.createElement("div");
+div.className="question";
+div.innerHTML=`<p><b>${q.q}</b></p>`;
+const opts=document.createElement("div");
+opts.className="options";
+q.a.forEach((opt,j)=>{
+const b=document.createElement("button");
+b.innerText=String.fromCharCode(97+j)+") "+opt;
+b.onclick=()=>{
+if(b.classList.contains("correct")||b.classList.contains("wrong")) return;
+if(j===q.c){ b.classList.add("correct"); score++; }
+else{ b.classList.add("wrong"); errors++; opts.children[q.c].classList.add("correct"); }
+document.getElementById("score").innerText=`Aciertos: ${score} | Errores: ${errors}`;
+const exp=document.createElement("div");
+exp.className="explanation";
+exp.innerText=q.e;
+div.appendChild(exp);
+};
+opts.appendChild(b);
+});
+div.appendChild(opts);
+quiz.appendChild(div);
+});
+
+function finishTest(){
+const nota=Math.max(0, score - errors*0.33).toFixed(2);
+const final=document.getElementById("final");
+final.style.display="block";
+final.innerHTML=`<h2>Resultado final</h2><p><b>${nota} / 50</b></p><p><b>${nota>=25?"APROBADO":"SUSPENSO"}</b></p>`;
+}
+</script>
+</body>
+</html>
